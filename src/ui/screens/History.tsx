@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { historyByDay, type BarState } from '../../domain/bar';
-import { cupCount } from '../../domain/session';
+import { cupCount, roundsOf } from '../../domain/session';
 import { dayLabel, errorText, hhmm, notesText } from '../format';
 
 export function History(props: { state: BarState; onBack: () => void; onRestore: (id: string) => Promise<void> }) {
@@ -25,14 +25,21 @@ export function History(props: { state: BarState; onBack: () => void; onRestore:
                 {h.recovered && <span className="flag">離線補傳</span>}
               </header>
               {h.note && <p className="card-note">{h.note}</p>}
-              <ul>
-                {h.lines.map((l) => (
-                  <li key={l.lineId}>
-                    <span>{l.name}{notesText(l) && <em>｜{notesText(l)}</em>}</span>
-                    <span className="qty">×{l.qty}</span>
-                  </li>
-                ))}
-              </ul>
+              {roundsOf(h.lines).map((r, _i, all) => (
+                <div key={r.round}>
+                  {all.length > 1 && (
+                    <p className="round-head">第 {r.round} 次 · {hhmm(r.at)}</p>
+                  )}
+                  <ul>
+                    {r.lines.map((l) => (
+                      <li key={l.lineId}>
+                        <span>{l.name}{notesText(l) && <em>｜{notesText(l)}</em>}</span>
+                        <span className="qty">×{l.qty}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
               <button
                 className="ghost small"
                 aria-label={`還原到 ${h.tableId}`}

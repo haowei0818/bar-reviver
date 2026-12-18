@@ -68,7 +68,7 @@ describe('本機資料層（無 Firebase 設定時使用，也是資料層行為
 // ---- Firestore：tables/{桌號} = { openedAt, note, lines: { [lineId]: {...} } } ----
 
 const line = (over: Partial<TableSession['lines'][0]> = {}) => ({
-  lineId: 'r-02', menuItemId: 'r-02', name: '夜未央', qty: 1, addedAt: 1000, tags: [], note: '', ...over,
+  lineId: 'r-02', menuItemId: 'r-02', name: '夜未央', qty: 1, addedAt: 1000, tags: [], note: '', round: 1, ...over,
 });
 const session = (over: Partial<TableSession> = {}): TableSession => ({
   tableId: 'B5', openedAt: 1000, note: '', lines: [line()], ...over,
@@ -118,6 +118,7 @@ describe('Firestore 寫入差異 diff', () => {
         { op: 'set', path: ['lines', 'r-02', 'addedAt'], value: 1000 },
         { op: 'set', path: ['lines', 'r-02', 'tags'], value: [] },
         { op: 'set', path: ['lines', 'r-02', 'note'], value: '' },
+        { op: 'set', path: ['lines', 'r-02', 'round'], value: 1 },
         { op: 'inc', path: ['lines', 'r-02', 'qty'], by: 1 },
       ],
     });
@@ -132,6 +133,7 @@ describe('Firestore 寫入差異 diff', () => {
         { op: 'set', path: ['lines', 'r-02', 'addedAt'], value: 1000 },
         { op: 'set', path: ['lines', 'r-02', 'tags'], value: [] },
         { op: 'set', path: ['lines', 'r-02', 'note'], value: '' },
+        { op: 'set', path: ['lines', 'r-02', 'round'], value: 1 },
         { op: 'inc', path: ['lines', 'r-02', 'qty'], by: 1 },
       ],
     });
@@ -199,6 +201,7 @@ describe('Firestore 整店差異 diffState（每份文件一筆寫入，一次�
             { op: 'set', path: ['lines', 'r-02', 'addedAt'], value: 1000 },
             { op: 'set', path: ['lines', 'r-02', 'tags'], value: [] },
             { op: 'set', path: ['lines', 'r-02', 'note'], value: '' },
+            { op: 'set', path: ['lines', 'r-02', 'round'], value: 1 },
             { op: 'inc', path: ['lines', 'r-02', 'qty'], by: 2 },
           ],
         },

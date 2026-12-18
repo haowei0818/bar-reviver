@@ -9,7 +9,8 @@ export type SyncStatus = { online: boolean; pendingDocs: number; error?: string 
 /** 資料層對外介面：畫面只依賴這些動作 */
 export interface BarRepo {
   subscribe(cb: (state: BarState) => void): () => void;
-  addItem(tableId: string, item: { id: string; name: string }): Promise<void>;
+  /** round：第幾次點餐，省略為第 1 次 */
+  addItem(tableId: string, item: { id: string; name: string }, round?: number): Promise<void>;
   changeQty(tableId: string, lineId: string, delta: number): Promise<void>;
   setLineNotes(tableId: string, lineId: string, notes: LineNotes, applyQty: number): Promise<void>;
   setTableNote(tableId: string, note: string): Promise<void>;

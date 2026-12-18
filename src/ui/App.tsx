@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { BarRepo, SyncStatus } from '../data/repo';
 import { emptyState, type BarState } from '../domain/bar';
 import { menuOf } from '../domain/menu';
+import { nextRound } from '../domain/session';
 import { Overview } from './screens/Overview';
 import { TableDetail } from './screens/TableDetail';
 import { NoteEditor } from './screens/NoteEditor';
@@ -19,7 +20,7 @@ type View =
   | { name: 'menu' }
   | { name: 'url' }
   | { name: 'table'; tableId: string }
-  | { name: 'picker'; tableId: string }
+  | { name: 'picker'; tableId: string; round: number }
   | { name: 'notes'; tableId: string; lineId: string };
 
 const currentKey = () => new URLSearchParams(window.location.search).get('k');
@@ -131,7 +132,7 @@ export function App(props: {
           tableId={t}
           session={state.tables[t]}
           onBack={home}
-          onAdd={() => setView({ name: 'picker', tableId: t })}
+          onAdd={() => setView({ name: 'picker', tableId: t, round: nextRound(state.tables[t]) })}
           onQty={(lineId, d) => repo.changeQty(t, lineId, d)}
           onEditNotes={(lineId) => setView({ name: 'notes', tableId: t, lineId })}
           onSaveTableNote={(note) => repo.setTableNote(t, note)}
@@ -156,9 +157,10 @@ export function App(props: {
       return (
         <Picker
           tableId={view.tableId}
+          round={view.round}
           menu={menuOf(state.menu)}
           session={state.tables[view.tableId]}
-          onPick={(item) => repo.addItem(view.tableId, item)}
+          onPick={(item) => repo.addItem(view.tableId, item, view.round)}
           onDone={() => setView({ name: 'table', tableId: view.tableId })}
         />
       );

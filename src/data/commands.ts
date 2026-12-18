@@ -35,7 +35,7 @@ export function repoFrom(store: Store, now: () => number, genId: () => string): 
     store.transact((st) => withTable(st, t, fn, now()));
   return {
     subscribe: store.subscribe,
-    addItem: (t, item) => table(t, (s) => addItem(s, t, item, now())),
+    addItem: (t, item, round) => table(t, (s) => addItem(s, t, item, now(), round)),
     changeQty: (t, lineId, d) => table(t, (s) => changeQty(need(s, t), lineId, d)),
     setLineNotes: (t, lineId, notes, q) => table(t, (s) => setLineNotes(need(s, t), lineId, notes, q, genId(), now())),
     setTableNote: (t, note) => table(t, (s) => setTableNote(s, t, note, now())),

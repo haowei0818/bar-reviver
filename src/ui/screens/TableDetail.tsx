@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { cupCount, type TableSession } from '../../domain/session';
+import { cupCount, roundsOf, type TableSession } from '../../domain/session';
 import { hhmm, lineLabel, notesText } from '../format';
 import { ConfirmDialog } from './ConfirmDialog';
 
@@ -28,8 +28,13 @@ export function TableDetail(props: {
       )}
       <TableNote key={tableId} saved={session?.note ?? ''} onSave={onSaveTableNote} />
       {session && session.lines.length > 0 ? (
+        roundsOf(session.lines).map((r) => (
+        <section key={r.round} className="round" aria-label={`第 ${r.round} 次點餐`}>
+          <h2>
+            第 {r.round} 次點餐 <span className="muted">{hhmm(r.at)} · {r.cups} 杯</span>
+          </h2>
         <ul className="lines">
-          {session.lines.map((l) => (
+          {r.lines.map((l) => (
             <li key={l.lineId} aria-label={lineLabel(l)}>
               <button className="line-main" aria-label={`編輯備註 ${lineLabel(l)}`} onClick={() => onEditNotes(l.lineId)}>
                 <span className="line-name">{l.name}</span>
@@ -43,6 +48,8 @@ export function TableDetail(props: {
             </li>
           ))}
         </ul>
+        </section>
+        ))
       ) : (
         <p className="empty">尚未點酒</p>
       )}

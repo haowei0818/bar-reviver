@@ -65,7 +65,7 @@ describe('桌次：加酒', () => {
     expect(s.openedAt).toBe(1000);
     expect(statusOf(s)).toBe('occupied');
     expect(s.lines).toEqual([
-      { lineId: 'r-yeweiyang', menuItemId: 'r-yeweiyang', name: '夜未央', qty: 1, addedAt: 1000, tags: [], note: '' },
+      { lineId: 'r-yeweiyang', menuItemId: 'r-yeweiyang', name: '夜未央', qty: 1, addedAt: 1000, tags: [], note: '', round: 1 },
     ]);
     expect(s.note).toBe('');
   });

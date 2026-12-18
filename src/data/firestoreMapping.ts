@@ -1,4 +1,4 @@
-import { sortLines, type OrderLine, type TableSession } from '../domain/session';
+import { roundOf, sortLines, type OrderLine, type TableSession } from '../domain/session';
 import type { BarState } from '../domain/bar';
 
 /** Firestore 結構：tables/{桌號} = { openedAt, note, lines: { [lineId]: LineDoc } } */
@@ -9,6 +9,7 @@ export type LineDoc = {
   addedAt?: number;
   tags?: string[];
   note?: string;
+  round?: number;
 };
 export type TableDoc = { openedAt?: number; note?: string; lines?: Record<string, LineDoc> };
 
@@ -29,6 +30,7 @@ export function toSession(tableId: string, doc: TableDoc | undefined): TableSess
       addedAt: l.addedAt ?? 0,
       tags: l.tags ?? [],
       note: l.note ?? '',
+      round: l.round ?? 1,
     }));
   const note = doc?.note ?? '';
   if (lines.length === 0 && note === '') return undefined;
@@ -59,6 +61,7 @@ export function diff(prev: TableSession | undefined, next: TableSession | undefi
         { op: 'set', path: at('addedAt'), value: l.addedAt },
         { op: 'set', path: at('tags'), value: l.tags },
         { op: 'set', path: at('note'), value: l.note },
+        { op: 'set', path: at('round'), value: roundOf(l) },
         { op: 'inc', path: at('qty'), by: l.qty },
       );
       continue;
@@ -71,6 +74,7 @@ export function diff(prev: TableSession | undefined, next: TableSession | undefi
         { op: 'set', path: at('addedAt'), value: l.addedAt },
         { op: 'set', path: at('tags'), value: l.tags },
         { op: 'set', path: at('note'), value: l.note },
+        { op: 'set', path: at('round'), value: roundOf(l) },
         { op: 'inc', path: at('qty'), by: l.qty - p.qty },
       );
       continue;
